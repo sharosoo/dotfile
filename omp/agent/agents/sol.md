@@ -1,8 +1,8 @@
 ---
 name: sol
 description: >-
-  GPT-6.1 Sol — index 51.8, $2/$10. Precise, literal, strong logical and inductive reasoning.
-  User's preferred model for backend, contracts, data/logic-heavy work and verification of Opus code.
+  GPT-6.1 Sol, $2/$10. Precise, literal, strong logical and inductive reasoning.
+  Fallback only: takes an astra slot when GPT-6.2 Astra is unavailable, blocked or out of quota.
   Role via packet `Role:` line (skill://agent-orchestration); effort via task `effort` lo|med|hi.
 model: openai-codex/gpt-6.1-sol
 thinking-level: high

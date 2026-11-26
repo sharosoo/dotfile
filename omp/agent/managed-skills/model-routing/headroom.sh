@@ -39,7 +39,7 @@ fi | jq -r '
     ( .[] | "\t  \(.email)\t\(if .unusable then "free plan, no Sol/Astra" elif .worst.rem == null then "-" else "\(.worst.rem | floor)% \(.worst.label // "no % reported")" end)\treset \(.worst.reset | hours)\t[\(.windows | map("\(.label)=\(.rem | floor)%") | unique | join(", "))]\(if .stale then " stale" else "" end)" )
 ' | column -t -s $'\t'
 echo
-echo "Codex: use all available subscription quota; nearest weekly reset first, including beyond 24h. LOW is usable until the provider limit. Automatic saved resets are authorized through the last credit. Assign useful Sol/Astra implementation and review work; no filler. Other providers keep their reserve policies."
+echo "Codex: use all available subscription quota; nearest weekly reset first, including beyond 24h. LOW is usable until the provider limit. Automatic saved resets are authorized through the last credit. Assign useful Astra (GPT-6.2) implementation and review work, Sol only when Astra is blocked; no filler. Other providers keep their reserve policies."
 # Live host pressure, read here so it is never stale (2026-11-11: three sessions' builds drove load to 196 on 32
 # threads, io PSI 82%). The HEADROOM_* paths exist for failure-ladder/checks/host-load-gate.sh's fixtures.
 read -r load1 _ <"${HEADROOM_LOADAVG:-/proc/loadavg}"

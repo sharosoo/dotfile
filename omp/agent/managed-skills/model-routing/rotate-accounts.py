@@ -20,7 +20,7 @@ HOME = os.path.expanduser("~")
 DB = f"{HOME}/.omp/agent/agent.db"
 STATE = f"{HOME}/.omp/agent/rotate-accounts.state.json"
 MODELS_DB = f"{HOME}/.omp/agent/models.db"
-CODEX_STEER_MODELS = ("gpt-6.1-sol", "gpt-6-astra")
+CODEX_STEER_MODELS = ("gpt-6.1-sol", "gpt-6.2-astra")
 CODEX_CATALOG_MAX_AGE_S = 24 * 3600
 CODEX_CATALOG_REFRESH_S = 6 * 3600
 OMP_INSTALLS = Path(HOME) / ".local/share/mise/installs/github-can1357-oh-my-pi"
@@ -511,8 +511,8 @@ IMPLEMENTATION_STEER = (
     "Codex capacity priority (user, 2026-11-24): use the available ChatGPT subscription quota fully on useful "
     "implementation and reviews, with no Codex reserve. The rotation service selects accounts with the nearest "
     "weekly reset first, even when it is more than 24 hours away; no account-name preference. Backend "
-    "implementation always runs as a pair (user, 2026-11-24): GPT-6 Astra plus Opus on the same slice, never Astra "
-    "alone; fall back to GPT-6.1 Sol for the Astra seat only when Astra is unavailable, blocked or out of quota. "
+    "implementation always runs as a pair (user, 2026-11-24): GPT-6.2 Astra plus Opus on the same slice, never "
+    "Astra alone; fall back to GPT-6.1 Sol for any Astra slot only when Astra is unavailable, blocked or out of quota. "
     "Astra also takes deep backend logic, authz, concurrency, planning, reviews and bug hunts. Keep agy "
     "Orchestrator in real independent implementation slices; "
     "frontend, UI and product copy stay on Opus. Use Astra and Sol on distinct review questions when useful, but "
@@ -535,7 +535,7 @@ CODEX_BLOCKED = (
 CODEX_MODE = (
     "codex-mode",
     "Claude has no usable account: do not spawn opus, sonnet, fable or haiku. Continue non-frontend implementation "
-    "with Sol and `agy-agent coder` (Orchestrator), and Astra for deep work. Use `agy-agent reviewer` (Neon) for "
+    "with Astra (GPT-6.2; Sol only when Astra is blocked) and `agy-agent coder` (Orchestrator). Use `agy-agent reviewer` (Neon) for "
     "independent reviews of Codex work. Hold frontend, UI and copy for Opus or ask the user before reassigning.")
 CODEX_MODERATE_STEER = ("codex-moderate", IMPLEMENTATION_STEER)
 CODEX_AG_OPUS_STEER = (
@@ -584,8 +584,8 @@ def claude_burn_steer(until, why):
     return (
         "claude-burn",
         f"Claude priority until {at} local time: {why}. Favor Opus for suitable implementation while the window "
-        "lasts, without dropping Sol or `agy-agent coder` from independent non-frontend slices when available. "
-        "Frontend, UI and copy stay on Opus. Astra still handles deep backend work and plans/reviews with Fable; "
+        "lasts, without dropping Astra (Sol when Astra is blocked) or `agy-agent coder` from independent non-frontend "
+        "slices when available. Frontend, UI and copy stay on Opus. Astra still handles deep backend work and plans/reviews with Fable; "
         "use `agy-agent gemini` for research and `agy-agent reviewer` as an independent Google review seat.")
 
 

@@ -1,11 +1,11 @@
 ---
 name: astra
 description: >-
-  GPT-6 Astra — index 52.7, $10/$50, slow at high effort. Adversarial: security, authorization,
-  concurrency, crash consistency, partial I/O. Reviewer/advisor; hardest logic slices.
+  GPT-6.2 Astra, ultrafast tier. Default non-frontend implementer (backend paired with opus), planner and
+  reviewer paired with fable, plus research, scans and verification. sol is its fallback only.
   Role via packet `Role:` line (skill://agent-orchestration); effort via task `effort` lo|med|hi.
-model: openai-codex/gpt-6-astra
-thinking-level: medium
+model: openai-codex/gpt-6.2-astra
+thinking-level: high
 spawns: naturalizer
 autoloadSkills:
   - agent-orchestration

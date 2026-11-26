@@ -1,14 +1,14 @@
 modelRoles:
-  slow: openai-codex/gpt-6-astra:max
-  vision: google-antigravity/gemini-3.7-flash:auto
-  smol: google-antigravity/gemini-4-argon:high
-  plan: google-antigravity/gemini-3.8-flash
-  advisor: openai-codex/gpt-6-astra:high
+  slow: openai-codex/gpt-6.2-astra:max
+  vision: anthropic/claude-haiku-5-5
+  smol: openai-codex/gpt-6.2-astra:high
+  plan: anthropic/claude-fable-5-2:high
+  advisor: anthropic/claude-fable-5-2:high
   tiny: openai-codex/gpt-5.6-luna
-  commit: google-antigravity/gemini-3.7-flash:auto
+  commit: anthropic/claude-haiku-5-5
   web: anthropic/claude-haiku-5-5
   image: openai/gpt-image-1
-  default: anthropic/claude-opus-5-5:high
+  default: anthropic/claude-opus-5-5:low
 symbolPreset: nerd
 composer:
   shape: band
@@ -24,7 +24,8 @@ advisor:
 retry:
   modelFallback: true
   usageAwareFallback: true
-  usageReservePct: 2
+  usageReservePct: 10
+  usageReservePolicy: fail-closed
   fallbackChains:
     devin/swe-2:
       - devin/gpt-6-1-sol
@@ -32,6 +33,7 @@ retry:
       - openai-codex/gpt-6-luna
       - commandcode/deepseek/deepseek-v4.1-flash
     openai-codex/gpt-6.1-sol: []
+    openai-codex/gpt-6.2-astra: []
     openai-codex/gpt-6-astra: []
     openai-codex/gpt-6-luna: []
     openai-codex/gpt-5.6-sol:
@@ -86,6 +88,16 @@ autolearn:
   enabled: true
 disabledProviders:
   - zai
+  - amazon-bedrock
+  - bedrock-mantle
+bash:
+  patterns:
+    - match: "*omp *--profile*"
+      approval: prompt
+    - match: "*OMP_PROFILE=*"
+      approval: prompt
+    - match: "*PI_PROFILE=*"
+      approval: prompt
 memory:
   backend: mnemopi
 readLineNumbers: false
@@ -93,7 +105,7 @@ github:
   enabled: true
 collab:
   webUrl: ""
-hideThinkingBlock: true
+hideThinkingBlock: false
 browser:
   relay: false
 skills:
@@ -203,22 +215,24 @@ skills:
     - tuning-incremental-sync-config
     - working-with-skills
 codexResets:
-  autoRedeem: "no"
   keepCredits: 0
+  autoRedeem5h: "yes"
+  autoRedeemWeekly: "yes"
+  minBlockedMinutes: 0
 task:
   enableEffort: true
   maxEffort: xhigh
   agentServiceTierOverrides:
-    astra: ultrafast
     sol: ultrafast
+    astra: ultrafast
     terra: priority
     luna: priority
   agentModelOverrides:
-    task: "anthropic/claude-opus-5-5:high, openai-codex/gpt-6.1-sol, devin/swe-2"
+    task: "anthropic/claude-opus-5-5:high, openai-codex/gpt-6.2-astra, openai-codex/gpt-6.1-sol, devin/swe-2"
     sonic: "devin/swe-2:medium, commandcode/deepseek/deepseek-v4.1-flash"
-    scout: "google-antigravity/gemini-3.8-flash:medium, devin/swe-2:medium, openai-codex/gpt-6-luna:low"
-    reviewer: "devin/swe-2, google-antigravity/gemini-3.8-flash"
-    security-reviewer: openai-codex/gpt-6-astra:high
+    scout: "anthropic/claude-haiku-5-5, devin/swe-2:medium, openai-codex/gpt-6-luna:low"
+    reviewer: "anthropic/claude-fable-5-2:high, openai-codex/gpt-6.2-astra"
+    security-reviewer: openai-codex/gpt-6.2-astra:high
   maxConcurrency: 0
 tier:
   openai: ultrafast
@@ -237,6 +251,35 @@ auth:
     - provider: openai-codex
       account:
         email: "<redacted>"
-      priority: 20
+        orgId: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        email: "<redacted>"
+      reservePct: 0
 update:
   auto: true
