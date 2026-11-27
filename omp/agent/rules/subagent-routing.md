@@ -36,14 +36,14 @@ alwaysApply: true
 
 ## Project rules
 
-Per-repository rules live under `~/.omp/agent/rules/projects/<repo>/`. omp loads only the top level of `rules/`, so nothing in that subdirectory is auto-injected; read it on demand. They are kept out of the repository's own `.omp/` because those files are uncommitted and other worktrees would never see them. Identify the repository from `git remote get-url origin` (worktrees share it), not from the directory path:
+Per-repository rules live under `~/.omp/agent/rules/projects/<repo>/`. omp itself loads only the top level of `rules/`. They are kept out of the repository's own `.omp/` because those files are uncommitted and other worktrees would never see them. Identify the repository from `git remote get-url origin` (worktrees share it), not from the directory path. Repositories listed in `rules/projects/origins.local.txt` get their rules file appended to the system prompt of every prompt, in Main and in every subagent, by `extensions/project-rules.ts` (2026-11-27, ledger row `project-rules-injected`); look for the `<project-rules>` block. Unlisted repositories still need the rules read on demand:
 
 | origin | rules | what it means |
 |---|---|---|
-| `weareteamturing/gpai-monorepo` (any worktree, including `~/.herdr/worktrees/gpai-monorepo/*`) | `~/.omp/agent/rules/projects/gpai-monorepo/workflow.md` | Main reads it before planning. Every packet includes `Project rules: ~/.omp/agent/rules/projects/gpai-monorepo/workflow.md §<section>`. No `muse`, `deepseek`, or `minimax`. Every reply to the user is in Korean, from the first turn, even before workflow.md is read (identifiers, paths, commands verbatim). |
+| `weareteamturing/gpai-monorepo` (any worktree, including `~/.herdr/worktrees/gpai-monorepo/*`) | `~/.omp/agent/rules/projects/gpai-monorepo/workflow.md` (auto-injected) | Follow it from the first turn; no separate read needed. Packets still cite `Project rules: ~/.omp/agent/rules/projects/gpai-monorepo/workflow.md §<section>` for the sections that apply. No `muse`, `deepseek`, or `minimax`. Every reply to the user is in Korean, from the first turn (identifiers, paths, commands verbatim). |
 | `sharosoo/tessel` (any worktree) | `~/.omp/agent/rules/projects/tessel/workflow.md` | Main reads it and IMP-0004 (committed in the repo) before planning. Every packet includes `Project rules: ~/.omp/agent/rules/projects/tessel/workflow.md §<section>`. Contributor-safe: `muse` allowed. |
 
-Subagents do not load project rules by themselves; that packet line is how they get them. To add a repository: create `rules/projects/<repo>/` and add a row here.
+Subagents of an auto-injected repository receive the rules through the extension when their cwd is inside it; for other repositories the packet line is how they get them. To add a repository: create `rules/projects/<repo>/`, add a row here, and add `<owner>/<repo> <relative path>` to `origins.local.txt` for auto-injection.
 
 ## Effort
 

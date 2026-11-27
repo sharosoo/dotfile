@@ -27,7 +27,7 @@ REGISTRY = {name: f"{CHECKS}/{name}.sh" for name in (
     "benside-send-live-thread-check", "subagent-worktree-cwd", "patch-push-refuses-empty",
     "account-quota-cap", "expiry-auth-failover", "codex-catalog-refresh-verified", "test-lane-load-gate",
     "migrate-post-pending-scope-gate", "pgtyped-atomic-generate", "cutover-memory-floor", "pve-boot-health-gate",
-    "codex-free-plan-excluded")}
+    "codex-free-plan-excluded", "no-dev-base-push", "project-rules-injected")}
 # Checks that read PI_CONFIG_FILES; a shell started before the wall lacks it, which is not a broken device.
 NEEDS_WALLS = {"pristine-providers"}
 WALLS_ENV = f"{HOME}/.config/environment.d/omp-walls.conf"
