@@ -69,8 +69,9 @@ NEW_CLAUDE_WORKERS = {"<identity:ADMIN_AI_0002_EMAIL>", "<identity:AI_TEAMTURING
                       "<identity:LEA_TEAMTURING_COM_EMAIL>", "<identity:MELISSA_TEAMTURING_COM_EMAIL>", "<identity:SENA_TEAMTURING_COM_EMAIL>",
                       "<identity:EVELYN_TEAMTURING_COM_EMAIL>", "<identity:MARY_TEAMTURING_COM_EMAIL>", "<identity:INA_TEAMTURING_COM_EMAIL>", "<identity:CHLOE_TEAMTURING_COM_EMAIL>",
                       "<identity:TOM_TEAMTURING_COM_EMAIL>", "<identity:WENDY_TEAMTURING_COM_EMAIL>", "<identity:JEANNE_TEAMTURING_COM_EMAIL>"}
-# Exclude reserved credentials without overriding manual or OAuth disable reasons.
-BANNED_HERE = {"openai-codex": {"<identity:TURING_WORKER_02_EMAIL>"}}
+# Exclude reserved credentials without overriding manual or OAuth disable reasons. Banned accounts are also dropped
+# from the usage snapshot so headroom and the bar never list them. theminq Codex: owner, 2026-12-10 (Claude stays).
+BANNED_HERE = {"openai-codex": {"<identity:TURING_WORKER_02_EMAIL>", "<identity:TURING_EMAIL>"}}
 CODEX_UNENTITLED_PLANS = {"free"}
 
 PROVIDER_WINDOWS = {
@@ -395,6 +396,7 @@ def fetch_usage():
     for r in old:
         if key(r) not in fresh and r.get("limits") and key(r) in known:
             reports.append({**r, "metadata": {**(r.get("metadata") or {}), "stale": True}})
+    reports = [r for r in reports if (r.get("metadata") or {}).get("email") not in BANNED_HERE.get(r.get("provider"), ())]
     if not DRY:
         try:
             with open(f"{HOME}/.omp/agent/config.yml") as f:
@@ -449,7 +451,7 @@ def current(win):
 # Per-agent concurrency per session (user, 2026-11-10: Fable 5.2 plans and reviews; 2026-11-11: opus implements).
 AGENT_CAPS = {"fable": {"cap": 10, "note": "plans, design advice, cross-verification of opus/astra slices, whole-change reviews; never writing"},
               "opus": {"cap": 10, "note": "frontend owner; shares non-frontend implementation with Astra and the native Google coder"}}
-CODEX_ALWAYS_ON = {"<identity:ZKWMAK08_GMAIL_COM_EMAIL>", "<identity:TURING_EMAIL>", "<identity:YH04060_NAVER_COM_EMAIL>", "<identity:YH_EMAIL>", *[f"turing-worker-0{i}@gpai.app" for i in range(1, 7)]}
+CODEX_ALWAYS_ON = {"<identity:ZKWMAK08_GMAIL_COM_EMAIL>", "<identity:YH04060_NAVER_COM_EMAIL>", "<identity:YH_EMAIL>", *[f"turing-worker-0{i}@gpai.app" for i in range(1, 7)]}
 
 def rows(db, provider, email):
     key = f"email:{email}"
