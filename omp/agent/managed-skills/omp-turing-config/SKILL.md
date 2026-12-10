@@ -13,7 +13,7 @@ description: "Use when tuning this machine's omp (oh-my-pi) setup: context windo
 
 ## Context window cap (decided 2026-10-03)
 - Policy: ~1M-token models capped to **320K** context → compaction ≈ 272K (window − max(15%, 16384) reserve). Rationale: context rot (WorkOS, Chroma, Claude Code team considering 400K default).
-- Implemented by `dotfile/omp/cap-context.py [CAP]`: rewrites `~/.omp/agent/models.yml` with `contextWindow: CAP` for every cached model ≥900K in providers anthropic, commandcode, devin, google-antigravity, kimi-code, openai-codex, xai-oauth. The file is generated — re-run after new models appear; put extra models.yml content in the script's `EXTRA`.
+- Implemented by `dotfile/omp/cap-context.py [CAP]`: rewrites `~/.omp/agent/models.yml` with `contextWindow: CAP` for every cached model ≥900K in the script’s configured provider set. The file is generated — re-run after new models appear; put extra models.yml content in the script's `EXTRA`.
 - Do **not** use global `compaction.thresholdTokens`: omp clamps it only to `contextWindow - 1` (function `resolveThresholdTokens`), so 262K `devin/swe-2` and 272K Codex gpt-6 would compact too late and overflow. Per-agent: `task.agentCompactionThresholdOverrides`.
 - `extendedContext: false` only shrinks Codex gpt-6-astra/6.1-sol (272K); it does not cap Opus.
 - Verify: `omp models <provider> --json | jq -r '.. | objects | select(has("selector")) | "\(.selector) \(.contextWindow)"'` (output is nested arrays). Already-running sessions keep their old window.

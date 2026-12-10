@@ -15,6 +15,7 @@ function Hours($ms) {
 
 $usage = (& omp usage --json -r 2>$null | Out-String) | ConvertFrom-Json
 $rows = foreach ($r in $usage.reports) {
+  if ($r.provider -in @('google-antigravity', 'google-ai-ultra')) { continue }
   $wins = @(foreach ($l in @($r.limits)) {
     if ($null -eq $l) { continue }
     $rf = $l.amount.remainingFraction
@@ -62,10 +63,15 @@ $gate = if ($cpu -ge 95) { 'RED' } elseif ($cpu -ge 75) { 'YELLOW' } else { 'GRE
 ''
 $remote = $null
 if (Get-Command hc -ErrorAction SilentlyContinue) {
-  try { $remote = & hc exec --on turing 'bash -lc ~/.omp/agent/managed-skills/model-routing/headroom.sh' 2>$null } catch { }
+  try {
+    $remote = & hc exec --on turing 'bash -lc ~/.omp/agent/managed-skills/model-routing/headroom.sh' 2>$null
+    if ($LASTEXITCODE -ne 0) { $remote = $null }
+  } catch { $remote = $null }
 }
-if ($remote) {
+$nativeBudget = $remote | Select-String -Pattern '^  google-ai-ultra: max (0|2|4) concurrent Google roles \(subscription quota:'
+if ($remote -and $nativeBudget) {
   $remote | Select-String -Pattern '^(SUBAGENT BUDGET|  |ROUTING STEER|LEDGER)' | Where-Object { $_.Line -notmatch '^\s{2,}\S+@' } | ForEach-Object { $_.Line }
 } else {
   'SUBAGENT BUDGET unavailable on Windows (rotate-budget.json lives on turing): keep to 4 concurrent Claude subagents, Codex unlimited.'
+  '  google-ai-ultra: max 0 concurrent Google roles (subscription quota: unknown)'
 }

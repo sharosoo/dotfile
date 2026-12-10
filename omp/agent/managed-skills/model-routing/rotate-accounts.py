@@ -448,7 +448,7 @@ def current(win):
 
 # Per-agent concurrency per session (user, 2026-11-10: Fable 5.2 plans and reviews; 2026-11-11: opus implements).
 AGENT_CAPS = {"fable": {"cap": 10, "note": "plans, design advice, cross-verification of opus/astra slices, whole-change reviews; never writing"},
-              "opus": {"cap": 10, "note": "frontend owner; shares non-frontend implementation with Sol and agy Orchestrator; actively use available Codex for implementation and reviews"}}
+              "opus": {"cap": 10, "note": "frontend owner; shares non-frontend implementation with Astra and the native Google coder"}}
 CODEX_ALWAYS_ON = {"<identity:ZKWMAK08_GMAIL_COM_EMAIL>", "<identity:TURING_EMAIL>", "<identity:YH04060_NAVER_COM_EMAIL>", "<identity:YH_EMAIL>", *[f"turing-worker-0{i}@gpai.app" for i in range(1, 7)]}
 
 def rows(db, provider, email):
@@ -513,16 +513,15 @@ IMPLEMENTATION_STEER = (
     "weekly reset first, even when it is more than 24 hours away; no account-name preference. Backend "
     "implementation always runs as a pair (user, 2026-11-24): GPT-6.2 Astra plus Opus on the same slice, never "
     "Astra alone; fall back to GPT-6.1 Sol for any Astra slot only when Astra is unavailable, blocked or out of quota. "
-    "Astra also takes deep backend logic, authz, concurrency, planning, reviews and bug hunts. Keep agy "
-    "Orchestrator in real independent implementation slices; "
+    "Astra also takes deep backend logic, authz, concurrency, planning, reviews and bug hunts. "
     "frontend, UI and product copy stay on Opus. Use Astra and Sol on distinct review questions when useful, but "
     "never count two OpenAI reviewers as cross-family independence. Reviews and bug hunts use the highest "
     "supported effort (task effort hi, capped at xhigh); ordinary implementation omits effort. Keep one owner "
     "per path, obey live budgets, stop at provider exhaustion, and never create filler work or repeat completed "
     "reviews solely to spend quota. Native automatic Codex saved resets are authorized through the last credit. "
     "Do not redeem other providers' resets, buy credits, or enable automatic top-ups. "
-    "Main runs `agy-agent coder` in a Herdr pane for implementation, `agy-agent gemini` (Hydrogen) for "
-    "research, vision and summaries, and `agy-agent reviewer` (Neon) for independent reviews. "
+    "When the Google budget permits, dispatch native task agents coder for independent slices, gemini for "
+    "research and reviewer for independent reviews. "
     "Fable and Astra are the core planning/review pair; skip the author's family for independent review. "
     "Fable never implements. Devin is SWE-only; outside gpai-monorepo deepseek/minimax/swe are extra review seats only."
 )
@@ -530,25 +529,14 @@ SOL_FIRST = ("sol-first", IMPLEMENTATION_STEER)
 CODEX_BLOCKED = (
     "codex-blocked",
     "Codex has no usable account: do not spawn astra, sol or luna. Split ordinary implementation between Opus "
-    "and `agy-agent coder` (Orchestrator); frontend, UI and copy stay on Opus. Use Fable for plans and independent "
-    "reviews of Google work, and `agy-agent reviewer` (Neon) for independent reviews of Claude work.")
+    "and the native coder when available; frontend, UI and copy stay on Opus. Use Fable for plans and independent "
+    "reviews of Google work, and the native reviewer when available for independent reviews of Claude work.")
 CODEX_MODE = (
     "codex-mode",
     "Claude has no usable account: do not spawn opus, sonnet, fable or haiku. Continue non-frontend implementation "
-    "with Astra (GPT-6.2; Sol only when Astra is blocked) and `agy-agent coder` (Orchestrator). Use `agy-agent reviewer` (Neon) for "
+    "with Astra (GPT-6.2; Sol only when Astra is blocked) and the native coder when available. Use the native reviewer when available for "
     "independent reviews of Codex work. Hold frontend, UI and copy for Opus or ask the user before reassigning.")
 CODEX_MODERATE_STEER = ("codex-moderate", IMPLEMENTATION_STEER)
-CODEX_AG_OPUS_STEER = (
-    "codex-ag-opus",
-    "Codex + Antigravity Opus burn (user, 2026-10-16): \"opus\" and \"sonnet\" currently spend google-antigravity's "
-    "separate Claude 5h/7d bucket (<identity:YH_ID> AI Ultra) before touching direct Anthropic quota, and Codex is open on "
-    "<identity:YH_ID> — use both families actively in parallel waves up to their SUBAGENT BUDGETs! Put normal backend/logic/"
-    "test/contract/migration slots on \"sol\" (omit effort); put frontend/UI/copy work, planning drafts, architecture/"
-    "design, verification of GPT-authored work, and review panels on \"opus\" (omit effort) and \"sonnet\". To avoid "
-    "over-burning Codex, reserve \"astra\" (omit effort) strictly for top-intelligence backend/logic/security/"
-    "concurrency slots and critical reviews. Keep \"luna\" and `agy-agent gemini` for search/scans. Outside gpai-monorepo "
-    "\"swe\" (effort \"hi\", \"med\" for fill-in) takes fill-in and fixed-contract slots and what exceeds the budgets; "
-    "in gpai-monorepo swe is overflow only.")
 # Codex tier is chosen by the user (user, 2026-10-30: "fast ultrafast standard 모두 선택할수있게"): the dashboard and
 # the bar widget write CODEX_TIER_FILE through `rotate-accounts.py --set-tier <tier>`; every pass applies it.
 CODEX_TIER_FILE = f"{os.path.expanduser('~')}/.omp/agent/codex-tier"
@@ -563,19 +551,13 @@ CODEX_TIER_NOTES = {
                   "ultrafast, \"terra\" and \"luna\" at priority (fast; they have no ultrafast). Ultrafast spends Codex "
                   "quota several times faster than fast, so keep waves purposeful."),
 }
-CODEX_STANDARD_TIER = (" If your own model is gemini-4-argon, NEVER spawn "
-                       "\"naturalizer\" — write Korean/non-English text directly. Wrap-up work goes to the wrap-up roles "
-                       "(user, 2026-10-25: enforce them; 2026-10-29: never opus/sol for these), which Main runs itself from bash as "
-                       "`agy-agent <role> < packet-file` via ACP (never as task subagents): CI preflight and CI "
-                       "watching through \"ci\"; Gemini 4 Hydrogen drafts the commit plan through \"committer\" and "
-                       "the PR draft through \"pr\". Main applies them; agy does not commit or publish. All agent-to-agent "
-                       "packets, messages, plans, reviews and handoffs are in English, including across OpenAI, Anthropic "
-                       "and Gemini. Naturalize only at the human boundary: Main sends English intent with target_language: "
-                       "ko to `agy-agent naturalizer` (Gemini Hydrogen) for session replies, Slack, GitHub and other "
-                       "human-facing text, then verifies and delivers the Korean result. No non-Gemini prose fallback. "
-                       "In a new Herdr coder pane, inspect setup before counting it as dispatched. If only the color "
-                       "scheme picker is shown with terminal selected, confirm it once with `hc keys <terminal> enter` "
-                       "and re-read. Stop on sign-in, Terms of Service, or data consent; never accept them on the user's behalf.")
+CODEX_STANDARD_TIER = (
+    " Google roles use native OMP task agents on google-ai-ultra/gemini-4-neon, within the current family cap. "
+    "Use ci for CI, committer and pr for read-only plans, and reporter for evidence. Main applies the plans. "
+    "Keep agent-to-agent packets and handoffs in English. At the human boundary, send English intent with "
+    "target_language: ko to naturalizer; verify the result. When Main is Gemini 4 Neon, compose in place instead. "
+    "If the Google family cap is zero, do not dispatch "
+    "any Google role or substitute another provider for a required Google role.")
 
 
 def claude_burn_steer(until, why):
@@ -584,22 +566,19 @@ def claude_burn_steer(until, why):
     return (
         "claude-burn",
         f"Claude priority until {at} local time: {why}. Favor Opus for suitable implementation while the window "
-        "lasts, without dropping Astra (Sol when Astra is blocked) or `agy-agent coder` from independent non-frontend "
+        "lasts, without dropping Astra (Sol when Astra is blocked) or the native coder from independent non-frontend "
         "slices when available. Frontend, UI and copy stay on Opus. Astra still handles deep backend work and plans/reviews with Fable; "
-        "use `agy-agent gemini` for research and `agy-agent reviewer` as an independent Google review seat.")
+        "use the native gemini and reviewer task agents when the Google budget permits.")
 
 
-def pick_steer(claude_gone, codex_blocked, claude_burn_until=None, claude_burn_why="", codex_moderate=False,
-               ag_claude_open=False):
-    """Directive for running Mains from Claude/Codex/Antigravity-Claude availability."""
-    if claude_gone and not ag_claude_open:
+def pick_steer(claude_gone, codex_blocked, claude_burn_until=None, claude_burn_why="", codex_moderate=False):
+    """Directive for running Mains from Claude/Codex availability."""
+    if claude_gone:
         return CODEX_MODE
     if claude_burn_until:
         return claude_burn_steer(claude_burn_until, claude_burn_why)
     if codex_blocked:
         return CODEX_BLOCKED
-    if codex_moderate and ag_claude_open:
-        return CODEX_AG_OPUS_STEER
     if codex_moderate:
         return CODEX_MODERATE_STEER
     return SOL_FIRST
@@ -749,17 +728,9 @@ def codex_catalog_holds(accounts, metered, catalogs, observed):
             if rid in observed and rid not in metered and account not in verified}
 
 
-AG_CLAUDE_ENABLED = False  # 2026-10-18: user switched off Antigravity Claude routing (keep Antigravity for Gemini only)
-AG_CLAUDE_EMAIL = "<identity:YH_EMAIL>"
-AG_CLAUDE_AGENTS = {
-    f"{HOME}/.omp/agent/agents/opus.md": (
-        "google-antigravity/claude-opus-5-5, anthropic/claude-opus-5-5",
-        "anthropic/claude-opus-5-5",
-    ),
-    f"{HOME}/.omp/agent/agents/sonnet.md": (
-        "google-antigravity/claude-sonnet-5-5, anthropic/claude-sonnet-5-5",
-        "anthropic/claude-sonnet-5-5",
-    ),
+CLAUDE_AGENT_MODELS = {
+    f"{HOME}/.omp/agent/agents/opus.md": "anthropic/claude-opus-5-5",
+    f"{HOME}/.omp/agent/agents/sonnet.md": "anthropic/claude-sonnet-5-5",
 }
 
 
@@ -822,10 +793,9 @@ def set_codex_tier(tier):
         log(f"codex tier update failed: {e}")
 
 
-def set_claude_agent_models(ag_first):
-    """Put google-antigravity first in opus.md/sonnet.md and config.yml default while its 3p bucket has room, else anthropic first."""
-    for path, (ag_line, anth_line) in AG_CLAUDE_AGENTS.items():
-        target = f"model: {ag_line if ag_first else anth_line}"
+def set_claude_agent_models():
+    for path, model in CLAUDE_AGENT_MODELS.items():
+        target = f"model: {model}"
         try:
             with open(path) as f:
                 lines = f.read().splitlines()
@@ -842,7 +812,7 @@ def set_claude_agent_models(ag_first):
         except OSError as e:
             log(f"agent {os.path.basename(path)} update failed: {e}")
     cfg_path = f"{HOME}/.omp/agent/config.yml"
-    want_def = "  default: google-antigravity/claude-opus-5-5:low" if ag_first else "  default: anthropic/claude-opus-5-5:low"
+    want_def = "  default: anthropic/claude-opus-5-5:low"
     try:
         with open(cfg_path) as f:
             lines = f.read().splitlines()
@@ -859,15 +829,64 @@ def set_claude_agent_models(ag_first):
         log(f"config.yml default update failed: {e}")
 
 
-AG_YH_ONLY_MODELS = {"gemini-4-argon"}
-# <identity:YH_ID> also serves Flash so the Argon -> 3.8 Flash fallback stays on Antigravity while zk/sh are spent (2026-10-25).
-AG_FLASH_ACCOUNTS = {"<identity:ZKWMAK08_GMAIL_COM_EMAIL>": {}, "<identity:SHAROSOO14_GMAIL_COM_EMAIL>": {}, "<identity:YH_EMAIL>": {}}
-# Antigravity Gemini spent everywhere (2026-10-23): config.yml falls back from google-antigravity Gemini to the same
-# models on CommandCode, which gpai-monorepo forbids, so live sessions are told how to route meanwhile.
-AG_GEMINI_SPENT_AT = 0.98
-AG_SPENT_NOTE = (" Antigravity Gemini is spent on every account: `agy-agent gemini`/`reviewer` exit 3, so skip those "
-                 "seats and use \"haiku\"/\"luna\" for scans and \"opus\"/\"fable\"/\"sol\" for the rest until "
-                 "Antigravity resets.")
+GOOGLE = "google-ai-ultra"
+GOOGLE_MODEL = "gemini-4-neon"
+GOOGLE_MAX_AGE_S = 2 * MIN_INTERVAL_S
+
+
+def google_budget(usage, now):
+    # Native role calls aren't pinned to an individual account. Never infer a subscription
+    # window from model discovery, token receipts, a sibling model, or an expired reset.
+    unknown = {"cap": 0, "phase": "unknown"}
+    if (any(a.get("provider") == GOOGLE for a in usage.get("accountsWithoutUsage", []))
+            and not any(r.get("provider") == GOOGLE for r in usage.get("reports", []))):
+        return {"cap": 4, "phase": "manual; quota unreported", "validUntil": now + GOOGLE_MAX_AGE_S}
+    if any(a.get("provider") == GOOGLE for a in usage.get("accountsWithoutUsage", [])):
+        return unknown
+    expires = now + GOOGLE_MAX_AGE_S
+    used = []
+    for report in usage.get("reports", []):
+        if report.get("provider") != GOOGLE:
+            continue
+        fetched = report.get("fetchedAt")
+        if (report.get("metadata") or {}).get("stale") or type(fetched) not in (float, int) or not (
+                now - GOOGLE_MAX_AGE_S < fetched / 1000 <= now):
+            return unknown
+        expires = min(expires, fetched / 1000 + GOOGLE_MAX_AGE_S)
+        start = len(used)
+        for limit in report.get("limits") or []:
+            if not isinstance(limit, dict) or any(not isinstance(limit.get(k), dict) for k in ("scope", "amount", "window")):
+                return unknown
+            scope = limit.get("scope") or {}
+            model = scope.get("modelId")
+            if scope.get("provider") != GOOGLE or scope.keys() - {
+                    "provider", "accountId", "orgId", "windowId", "modelId", "shared"}:
+                return unknown
+            if model and model != GOOGLE_MODEL:
+                continue
+            if not model and scope.get("shared") is not True:
+                return unknown
+            reset = (limit.get("window") or {}).get("resetsAt")
+            amount = limit.get("amount") or {}
+            fraction, remaining = amount.get("usedFraction"), amount.get("remainingFraction")
+            if (type(reset) not in (int, float) or not now < reset / 1000 < math.inf
+                    or limit.get("status") not in ("ok", "warning", "exhausted")
+                    or fraction is None and remaining is None
+                    or any(type(v) not in (int, float) or not 0 <= v <= 1
+                           for v in (fraction, remaining) if v is not None)
+                    or fraction is not None and remaining is not None and not math.isclose(fraction + remaining, 1)):
+                return unknown
+            expires = min(expires, reset / 1000)
+            used.append(1 if limit.get("status") == "exhausted" else
+                        fraction if fraction is not None else 1 - remaining)
+        if len(used) == start:
+            return unknown
+    if not used:
+        return unknown
+    worst = max(used)
+    return {"cap": 2 if worst < HARD_CAP else 0,
+            "phase": "available" if worst < HARD_CAP else "reserve reached", "validUntil": expires,
+            "remainingPct": round((1 - worst) * 100, 2)}
 
 
 # deepseek/minimax ride CommandCode and swe rides Devin; when a provider's every current window is spent, live
@@ -887,51 +906,6 @@ def provider_spent(usage, provider):
                                   for l in r.get("limits", [])) for r in reps)
 
 
-def antigravity_gemini_spent(usage):
-    """True when every google-antigravity account has a current Gemini window at or above AG_GEMINI_SPENT_AT."""
-    seen = False
-    for r in usage.get("reports", []):
-        if r.get("provider") != "google-antigravity":
-            continue
-        seen = True
-        gem = [l for l in r.get("limits", []) if l.get("label") == "Gemini" and (l.get("amount") or {}).get("usedFraction") is not None
-               and ((l.get("window") or {}).get("resetsAt") or 0) / 1000 > now]
-        if not any(l["amount"]["usedFraction"] >= AG_GEMINI_SPENT_AT for l in gem):
-            return False
-    return seen
-
-
-def pin_antigravity_account_access():
-    """Strip non-Gemini models (Claude/GPT) from google-antigravity in models.db, and pin Argon-><identity:YH_ID>, Flash->zk/sh."""
-    mdb_path = f"{HOME}/.omp/agent/models.db"
-    if not os.path.exists(mdb_path):
-        return
-    try:
-        mdb = sqlite3.connect(mdb_path, timeout=5)
-        for pid, raw in mdb.execute(
-            "SELECT provider_id, models FROM model_cache WHERE provider_id LIKE 'google-antigravity%'"
-        ).fetchall():
-            models = json.loads(raw)
-            kept = [m for m in models if (m.get("id") or "").startswith("gemini-")]
-            dirty = len(kept) != len(models)
-            for m in kept:
-                mid = m.get("id")
-                if mid in AG_YH_ONLY_MODELS:
-                    want = {AG_CLAUDE_EMAIL: {}}
-                elif m.get("accountAccess") is not None:
-                    want = AG_FLASH_ACCOUNTS
-                else:
-                    continue
-                if m.get("accountAccess") != want:
-                    m["accountAccess"] = want
-                    dirty = True
-            if dirty and not DRY:
-                mdb.execute("UPDATE model_cache SET models = ? WHERE provider_id = ?", (json.dumps(kept), pid))
-                mdb.commit()
-                log("pinned google-antigravity models.db (stripped Claude/GPT; <identity:YH_ID>: Argon; zk/sh/yh: 3.8 Flash)")
-        mdb.close()
-    except Exception as e:
-        log(f"pin_antigravity_account_access failed: {e}")
 
 
 
@@ -999,7 +973,7 @@ def broadcast(state, default, panes):
         state["steer"] = {"key": steer, "text": text, "at": now}
 
 
-def apply_budget(plan, steer_text, panes, unsaved=(), wide=(), spurt=()):
+def apply_budget(plan, steer_text, panes, google, unsaved=(), wide=(), spurt=()):
     """Per-family subagent caps for Main (read via headroom.sh) plus the hard task.maxConcurrency.
 
     Families in `unsaved` skip save mode; families in `wide` also skip SHARED_CAP_FAMILIES (e.g. claude-burn).
@@ -1038,6 +1012,7 @@ def apply_budget(plan, steer_text, panes, unsaved=(), wide=(), spurt=()):
         "maxConcurrency": hard,
         "steer": steer_text,
     }
+    set_google_budget(budget, google)
     try:
         with open(BUDGET) as f:
             old = json.load(f)
@@ -1048,10 +1023,33 @@ def apply_budget(plan, steer_text, panes, unsaved=(), wide=(), spurt=()):
             f"task.maxConcurrency {hard}")
     if DRY:
         return
-    with open(BUDGET, "w") as f:
-        json.dump(budget, f, indent=1)
+    save_budget(budget)
     if omp("config", "get", "task.maxConcurrency") != str(hard):
         omp("config", "set", "task.maxConcurrency", str(hard))
+
+
+def save_budget(budget):
+    with open(BUDGET + ".tmp", "w") as f:
+        json.dump(budget, f, indent=1)
+    os.replace(BUDGET + ".tmp", BUDGET)
+
+
+def set_google_budget(budget, google):
+    for seat in (budget["perSession"], *budget.get("panes", {}).values(), *budget.get("freeSessions", {}).values()):
+        seat[GOOGLE] = google
+
+
+def revoke_google_budget():
+    if DRY:
+        return
+    try:
+        with open(BUDGET) as f:
+            budget = json.load(f)
+        if budget.get("perSession", {}).get(GOOGLE, {}).get("phase") in ("available", "reserve reached", "manual; quota unreported"):
+            set_google_budget(budget, {"cap": 0, "phase": "unknown"})
+            save_budget(budget)
+    except (OSError, ValueError) as exc:
+        log(f"unable to invalidate Google budget: {exc}")
 
 
 def run_once():
@@ -1062,13 +1060,15 @@ def run_once():
     codex_caps = codex_policy_caps(db)
     if codex_caps is None:
         log("Codex policy unavailable; rotation skipped without changing account state.")
+        revoke_google_budget()
         db.close()
         return MIN_INTERVAL_S
     try:
         usage = fetch_usage()
     except (ValueError, subprocess.SubprocessError) as e:
         db.close()
-        log(f"usage fetch failed, no changes: {e}")
+        log(f"usage fetch failed; account rotation skipped: {e}")
+        revoke_google_budget()
         return MIN_INTERVAL_S
     state = load_state()
     interval = MIN_INTERVAL_S
@@ -1192,36 +1192,34 @@ def run_once():
     claude_gone = plan["anthropic"]
     claude_burn_until = None
     claude_burn_why = ""
-    ag_claude_open = False
     db.close()
-    set_claude_agent_models(False)
-    pin_antigravity_account_access()
+    set_claude_agent_models()
 
     if plan:
         codex_moderate = CODEX_MODERATE and not plan.get("openai-codex", False)
         base = pick_steer(claude_gone, plan.get("openai-codex", False), claude_burn_until, claude_burn_why,
-                          codex_moderate, ag_claude_open)
-        claude_unsaved = bool(claude_burn_until or ag_claude_open)
+                          codex_moderate)
+        claude_unsaved = bool(claude_burn_until)
         save = ("" if SAVE_CAP is None or claude_unsaved
                 else CLAUDE_SAVE_NOTE if codex_moderate else SAVE_NOTE)
-        ag_spent = antigravity_gemini_spent(usage)
+        google = google_budget(usage, time.time())
         spent = [pv for pv in SPENT_AGENT_NOTES if provider_spent(usage, pv)]
         tier = read_codex_tier()
         if not DRY:
             set_codex_tier(tier)
         key, rendered = base
-        suffixes = (["ag-spent"] if ag_spent else []) + [f"{pv}-spent" for pv in spent]
+        suffixes = [f"{pv}-spent" for pv in spent]
         rendered += CODEX_TIER_NOTES[tier] + save
         if tier != "fast":
             suffixes.append(f"codex-{tier}")
         rendered += CODEX_STANDARD_TIER
-        if ag_spent:
-            rendered += AG_SPENT_NOTE
+        if not google["cap"]:
+            rendered += f" Native Google subscription quota: {google['phase']}; Google role cap 0."
         rendered += "".join(SPENT_AGENT_NOTES[pv] for pv in spent)
-        broadcast(state, ("+".join([key, *suffixes]), rendered), panes)
-        apply_budget(plan, rendered, panes,
+        apply_budget(plan, rendered, panes, google,
                      (("anthropic",) if claude_unsaved else ()) + (("openai-codex",) if codex_moderate else ()),
                      wide=("anthropic",) if claude_burn_until else ())
+        broadcast(state, ("+".join([key, *suffixes]), rendered), panes)
 
     if not DRY:
         save_state(state)
@@ -1238,6 +1236,7 @@ def main():
             interval = run_once()
         except Exception as e:  # keep the daemon alive; a bad pass retries soon
             log(f"pass failed: {e!r}")
+            revoke_google_budget()
             interval = MIN_INTERVAL_S
         # Outside run_once(): a failed usage fetch returns early or raises there, and device checks must not depend
         # on the usage endpoint.

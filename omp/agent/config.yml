@@ -36,6 +36,7 @@ retry:
     openai-codex/gpt-6.2-astra: []
     openai-codex/gpt-6-astra: []
     openai-codex/gpt-6-luna: []
+    google-ai-ultra/gemini-4-neon: []
     openai-codex/gpt-5.6-sol:
       - openai-codex/gpt-5.6-terra
       - kimi-code/k3
@@ -231,7 +232,6 @@ task:
     task: "anthropic/claude-opus-5-5:high, openai-codex/gpt-6.2-astra, openai-codex/gpt-6.1-sol, devin/swe-2"
     sonic: "devin/swe-2:medium, commandcode/deepseek/deepseek-v4.1-flash"
     scout: "anthropic/claude-haiku-5-5, devin/swe-2:medium, openai-codex/gpt-6-luna:low"
-    reviewer: "anthropic/claude-fable-5-2:high, openai-codex/gpt-6.2-astra"
     security-reviewer: openai-codex/gpt-6.2-astra:high
   maxConcurrency: 0
 tier:

@@ -7,7 +7,7 @@ description: "Use for Hermes direct provider authentication through the local om
 
 ## Architecture and credential ownership
 
-Hermes selects native providers separately: `anthropic`, `openai-codex`, `google-antigravity`, `devin`, and `commandcode`. Hermes core launches a request-scoped Bun host using the pinned `@oh-my-pi/pi-ai` SDK. That host obtains credentials from `omp-auth-broker.service` at `http://127.0.0.1:8765` and sends inference directly to the selected upstream. It is not an HTTP gateway or daemon. There is no model provider named `omp`, no model integration plugin, and no service on port 4000.
+Hermes has its own SDK provider list, separate from OMP’s `google-ai-ultra` task route: `anthropic`, `openai-codex`, `google-antigravity`, `devin`, and `commandcode`. Hermes core launches a request-scoped Bun host using the pinned `@oh-my-pi/pi-ai` SDK. That host obtains credentials from `omp-auth-broker.service` at `http://127.0.0.1:8765` and sends inference directly to the selected upstream. It is not an HTTP gateway or daemon. There is no model provider named `omp`, no model integration plugin, and no service on port 4000.
 
 `hermes-gateway.service` is the Discord/messaging and cron service, not an inference proxy. Keep it running. Its dependency is the auth broker, not the removed `omp-auth-gateway.service`.
 
@@ -60,7 +60,7 @@ Useful diagnostics:
 omp usage --json --redact
 omp usage --provider anthropic --redact
 omp usage --provider openai-codex --redact
-omp usage --provider google-antigravity --redact
+omp usage --provider google-ai-ultra --redact
 omp usage --history --days 7 --redact
 omp usage clients --days 7 --redact
 ```

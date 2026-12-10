@@ -9,7 +9,7 @@ mise(`github-can1357-oh-my-pi`)로 설치한 CLI `omp`의 설정 디렉터리다
 |---|---|---|
 | `agent/config.yml` | `~/.omp/agent/config.yml` | 모델 역할(roles), `task.agentModelOverrides`, 폴백 체인, 테마 및 기타 설정 |
 | `agent/mcp.json` | `~/.omp/agent/mcp.json` | MCP 서버 설정. 저장소가 공개되어 있어 헤더의 시크릿은 `${ARTIFACT_HUB_TOKEN}` 형식 플레이스홀더로 저장한다. omp 실행 시 헤더의 `${VAR}`를 환경 변수로 치환한다. |
-| `agent/agents/` | `~/.omp/agent/agents/` | 커스텀 서브에이전트. 모델 에이전트(`opus`, `fable`, `sol`, `astra`, `swe`, `gemini`, `luna`, `deepseek`, `mimo`, `grok`, `muse`) 및 고정 목적 에이전트(`ci`, `committer`, `pr`, `reporter`, `naturalizer`) |
+| `agent/agents/` | `~/.omp/agent/agents/` | 커스텀 서브에이전트. 모델 에이전트(`opus`, `fable`, `sol`, `astra`, `swe`, `gemini`, `coder`, `reviewer`, `luna`, `deepseek`, `minimax`, `muse`) 및 고정 목적 에이전트(`ci`, `committer`, `pr`, `reporter`, `naturalizer`) |
 | `agent/managed-skills/` | `~/.omp/agent/managed-skills/` | 에이전트가 자체 생성한 스킬: `agent-orchestration`, `model-routing`(`headroom.sh` 포함), `omarchy-turing-customize`, `omp-turing-config` |
 | `agent/rules/` | `~/.omp/agent/rules/` | 전역 룰(서브에이전트 라우팅, 승인 없는 배포 금지, naturalizer 기반 한국어 작성) 및 `projects/` 하위 저장소별 룰(`gpai-monorepo`, `tessel`) |
 | `agent/skills/` | `~/.omp/agent/skills/` | 사용자 스킬 `git-master` |
@@ -84,7 +84,7 @@ omp usage --redact
 
 ### Windows 클라이언트 설정
 
-Windows에는 bash, jq, rsync가 없으므로 `sync.sh` 대신 PowerShell 스크립트를 쓴다. 이 스크립트는 `config.yml`의 `auth:` 블록을 `auth.broker.url`로 바꿔 쓰고, `mcp.json`은 기존 토큰을 유지한 채 병합한다. systemd 유닛, `context7-rotate`, `cap-context.py`, `agy-agent`는 turing에서만 동작하므로 설치하지 않는다.
+Windows에는 bash, jq, rsync가 없으므로 `sync.sh` 대신 PowerShell 스크립트를 쓴다. 이 스크립트는 `config.yml`의 `auth:` 블록을 `auth.broker.url`로 바꿔 쓰고, `mcp.json`은 기존 토큰을 유지한 채 병합한다. systemd 유닛, `context7-rotate`, `cap-context.py`는 turing에서만 동작하므로 설치하지 않는다.
 
 ```powershell
 # 1. token: copy it out of band to %USERPROFILE%\.omp\auth-broker.token (e.g. hc file write --on windows from turing)

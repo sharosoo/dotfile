@@ -214,7 +214,7 @@ Body contract — written for a reader who must understand background, behaviour
 ```
 Optional when the diff supports them: Mermaid architecture/sequence diagram; security and edge-case matrix; error classification and recovery matrix; migration, secret, rollout or rollback notes.
 
-Body rules: short, concrete prose; quote Mermaid node/edge labels containing punctuation or parentheses; in update mode derive every section from the full `<base>...HEAD` diff and keep checked items only while still valid; compose Korean through the `naturalizer` from intent (or directly when running on `gemini-4-argon`; no internal planning prose exposed).
+Body rules: short, concrete prose; quote Mermaid node/edge labels containing punctuation or parentheses; in update mode derive every section from the full `<base>...HEAD` diff and keep checked items only while still valid; compose Korean through the `naturalizer` from intent (or directly when running on `gemini-4-neon`; no internal planning prose exposed).
 
 Apply:
 1. `git status -sb`.

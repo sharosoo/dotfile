@@ -6,11 +6,11 @@ description: "Use when acting as Main orchestrating subagents or as a subagent g
 # Agent orchestration
 
 Agents are **models**, not roles. Main picks, per task item:
-- `agent`: select an explicit model for `task`. Gemini has no `task` agent: Main uses `agy-agent coder` (Orchestrator in Herdr), `agy-agent gemini` (Hydrogen, with a `Role:` line) or `agy-agent reviewer` (Neon).
+- `agent`: select an explicit OMP task agent. For Gemini, choose `coder` for implementation, `gemini` for general work, or `reviewer` for the read-only Google review seat.
 - `effort`: `lo` | `med` | `hi`, mapped to the model's lowest/middle/highest effort (capped at xhigh)
 - a `Role:` line in the packet: `planner` | `researcher` | `advisor` | `coder` | `reviewer` | `verifier` | `blind-reader`
 
-The fixed-purpose roles (`ci`, `committer`, `pr`, `reporter`, `naturalizer`) run on Gemini via `agy acp`: Main launches `agy-agent <role> < packet-file` from `bash` (never a `task` spawn; user, 2026-11-11; ACP transport, 2026-11-15). They take no role line.
+The fixed-purpose roles (`ci`, `committer`, `pr`, `reporter`, `naturalizer`) are native OMP task agents on `google-ai-ultra/gemini-4-neon`. Select the matching `agent` and pass its packet directly; they take no role line.
 
 Model facts, quota and the routing tables are in `skill://model-routing`. Read that first as Main. Repo rules come from the project skill (gpai-monorepo: `~/.omp/agent/rules/projects/gpai-monorepo/workflow.md`).
 
@@ -18,18 +18,18 @@ Model facts, quota and the routing tables are in `skill://model-routing`. Read t
 
 1. **Quota**: run `~/.omp/agent/managed-skills/model-routing/headroom.sh`. Drop EXHAUSTED providers (< 5%, limit error) from candidates; LOW primaries are still used. Re-run it before each wave and before any top-tier call.
 2. **Classify each slot**:
-   - **Kind**: ordinary backend, scripts, integration and tests → rotate across `astra`, `agy-agent coder` and `opus` as suitable slices and quota allow (`sol` only when Astra is unavailable, blocked or out of quota). Deep backend, security and concurrency → `astra`. Frontend/UI/product copy → `opus`. Research and vision → `astra` or `agy-agent gemini`.
+   - **Kind**: ordinary backend, scripts, integration and tests → rotate across `astra`, `coder` and `opus` as suitable slices and quota allow (`sol` only when Astra is unavailable, blocked or out of quota). Deep backend, security and concurrency → `astra`. Frontend/UI/product copy → `opus`. Research and vision → `astra` or `gemini`.
    - **Criticality**:
      - **critical**: decides structure; touches money, auth, data integrity, migrations or concurrency; is cross-cutting; has an open-ended design; or follows a failed attempt. Assign for the highest-risk contract.
      - **normal**: real judgement inside a fixed contract. Use the balanced implementation pool.
      - **fill-in**: the plan already fixed the contract (wiring, mechanical edits, i18n propagation, boilerplate, a fix with a reproducer). Use an eligible implementer; don't add a separate slice unless it has a real owner boundary.
-3. **Pick** from `skill://model-routing` §2. Balance comparable work across eligible implementers and keep one owner per path. Never route Gemini through `task`, Devin or CommandCode. In gpai-monorepo, `swe` is overflow only and `deepseek`/`minimax`/`muse` are never used; outside it `deepseek`/`minimax`/`swe` are extra review seats only.
+3. **Pick** from `skill://model-routing` §2. Balance comparable work across eligible implementers and keep one owner per path. Route Gemini only through named OMP tasks, never Devin or CommandCode. In gpai-monorepo, `swe` is overflow only and `deepseek`/`minimax`/`muse` are never used; outside it `deepseek`/`minimax`/`swe` are extra review seats only.
 4. **Independence**: reviewers and verifiers must not share a family with the author or Main.
 5. Write the routing decision into the todo or plan: `slot → agent/effort (reason, quota state)`.
 
 Defaults that encode the user's preference:
 - Use Astra (GPT-6.2) and its fallback Sol at the selected Codex tier (currently ultrafast), with effort omitted. Use Astra actively for implementation and critical verification, not just reviews.
-- Agy Orchestrator is an ordinary implementer, not just overflow. Use Hydrogen for research, vision and wrap-up drafts, and Neon for the independent Google review seat.
+- Gemini `coder` is an ordinary implementer, not just overflow. Use `gemini` for research and vision and `reviewer` for the independent Google review seat.
 - Plans and reviews use Fable and Astra as the core pair. Never count the author's family as independent.
 - Escalate a slot only when it stops being fill-in/normal, or after one failure (§6).
 
@@ -38,12 +38,12 @@ Defaults that encode the user's preference:
 Judgement roles use as many **different providers** as quota allows. Disagreement between families is the point.
 - **Plan**: two independent plans from different families (§1 defaults). Main merges them, or picks one with reasons.
 - **Advisor**: one by default (`fable`, or `astra` for security/concurrency). For a material choice, ask two families in parallel with the identical packet.
-- **Review panel**: send the **identical packet** to `fable` and `astra`. For critical diffs, Main runs the independent Google seat from bash as `agy-agent reviewer` (Neon) using the same packet. Skip exhausted providers and, for diff reviews, the author's family. Main dedupes findings and checks single-reviewer blockers in the code before acting.
+- **Review panel**: send the **identical packet** to `fable` and `astra`. For critical diffs, Main selects the independent Google task agent `reviewer` (Neon) using the same packet. Skip exhausted providers and, for diff reviews, the author's family. Main dedupes findings and checks single-reviewer blockers in the code before acting.
 - **Verifier**: one, from a family different from both the author and Main, at `hi` for critical work.
 
 ## 3. Packet
 
-Agent-to-agent packets, IRC messages, plans, reviews and handoffs are in English across OpenAI, Anthropic and Gemini. Preserve exact quoted evidence. Do not translate an internal handoff. For a human-facing session reply, Slack or GitHub post, doc or Korean UI text, send English intent to `agy-agent naturalizer` with `target_language: ko`, verify the output, and use only the Korean deliverable. When running as `gemini-4-argon`, use the naturalization workflow in place.
+Agent-to-agent packets, IRC messages, plans, reviews and handoffs are in English across OpenAI, Anthropic and Gemini. Preserve exact quoted evidence. Do not translate an internal handoff. For a human-facing session reply, Slack or GitHub post, doc or Korean UI text, send English intent to `naturalizer` with `target_language: ko`, verify the output, and use only the Korean deliverable. When running as `gemini-4-neon`, use the naturalization workflow in place.
 
 Every subagent starts blank. A packet has:
 - `Role: <role>`. For reviews and verification, also `Author: <agent> / <effective model>` and `Main: <model>`.
@@ -143,7 +143,7 @@ Message: `DECISION <id>: <question>` / `context` / `options A/B with pros and co
 
 ## 7. Delivery
 
-After a green gate: `agy-agent ci` → `agy-agent committer` → `agy-agent pr` (draft), each run by Main from `bash`. No push to shared branches, merge, ready or deploy without an explicit user request. Use `agy-agent reporter` for Korean status reports.
+After a green gate: `ci` → `committer` → `pr` (draft), each selected by Main in `task`. No push to shared branches, merge, ready or deploy without an explicit user request. Use `reporter` for Korean status reports.
 
 ## 8. Prompt feedback
 

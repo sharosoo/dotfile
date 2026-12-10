@@ -15,6 +15,7 @@ fi | jq -r '
   def state($provider): if . == null then "UNMETERED" elif . >= 40 then "GREEN" elif ($provider == "openai-codex" and . > 0) or . >= 5 then "LOW" else "EXHAUSTED" end;
   def hours: if . then ((. / 1000 - now) / 3600 | floor | tostring) + "h" else "-" end;
   [ .reports[]
+    | select(.provider != "google-antigravity" and .provider != "google-ai-ultra")
     | { provider,
         account: (.metadata.accountId // .metadata.email // "?"),
         email: (.metadata.email // "?"),
@@ -56,14 +57,22 @@ if [[ -f $B ]]; then
     (if .panes[$pane] then .panes[$pane]
      elif ($matchSuffix and .freeSessions[$matchSuffix]) then .freeSessions[$matchSuffix]
      else .perSession end) as $caps |
+    ($caps["google-ai-ultra"] // {}) as $g |
+    (if ($g.validUntil | type) == "number" and $g.validUntil > now and
+        (($g.cap == 4 and $g.phase == "manual; quota unreported") or ($g.cap == 2 and $g.phase == "available") or ($g.cap == 0 and $g.phase == "reserve reached"))
+     then $g else {cap: 0, phase: "unknown"} end) as $google |
     ((.panes[$pane] != null) or ($matchSuffix != null)) as $isFree |
     (if $isFree then ", feat-personal-agent: Claude 4-10 + Codex unlimited"
      else ", every session: Claude 4-10 + Codex unlimited" end) as $note |
     "SUBAGENT BUDGET (rotate-accounts, \((now - .updatedAt) / 60 | floor) min old, \(.workingSessions) working omp session(s)\($note)) — obey per spawn wave:",
-    ($caps | to_entries[] | "  \(.key): max \(.value.cap) concurrent subagents on this family (\(.value.phase))"),
+    ($caps | del(.["google-ai-ultra"]) | to_entries[] | "  \(.key): max \(.value.cap) concurrent subagents on this family (\(.value.phase))"),
+    "  google-ai-ultra: max \($google.cap) concurrent Google roles (subscription quota: \($google.phase)\(if $google.remainingPct != null then ", \($google.remainingPct)% remaining" else "" end))",
     ((.agentCaps // {}) | to_entries[] | "  agent \(.key): max \(.value.cap) concurrent in this session (\(.value.note))"),
     "  hard cap task.maxConcurrency = \(.maxConcurrency)",
-    (.steer | if . then "ROUTING STEER: \(.)" else empty end)' "$B"
+    (if $caps["google-ai-ultra"] and .steer then "ROUTING STEER: \(.steer)" else empty end)' "$B"
+else
+  echo "SUBAGENT BUDGET unavailable"
+  echo "  google-ai-ultra: max 0 concurrent Google roles (subscription quota: unknown)"
 fi
 L=~/.omp/agent/incidents-status.json
 if [[ -s $L ]]; then
